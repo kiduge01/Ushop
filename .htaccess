@@ -1,0 +1,41 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^config/ - [F,L]
+  RewriteRule ^includes/ - [F,L]
+
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+
+  RewriteRule ^login/?$ login.php [L,QSA]
+  RewriteRule ^logout/?$ logout.php [L,QSA]
+  RewriteRule ^dashboard/?$ dashboard.php [L,QSA]
+
+  RewriteRule ^weeks/new/?$ weeks.php?action=new [L,QSA]
+  RewriteRule ^weeks/?$ weeks.php [L,QSA]
+
+  RewriteRule ^sales/new/?$ sales.php?action=new [L,QSA]
+  RewriteRule ^sales/week/([0-9]+)/?$ sales.php?week_id=$1 [L,QSA]
+  RewriteRule ^sales/?$ sales.php [L,QSA]
+
+  RewriteRule ^purchases/new/?$ purchases.php?action=new [L,QSA]
+  RewriteRule ^purchases/week/([0-9]+)/?$ purchases.php?week_id=$1 [L,QSA]
+  RewriteRule ^purchases/?$ purchases.php [L,QSA]
+
+  RewriteRule ^remains/week/([0-9]+)/?$ remains.php?week_id=$1 [L,QSA]
+  RewriteRule ^remains/?$ remains.php [L,QSA]
+
+  RewriteRule ^expenses/week/([0-9]+)/?$ expenses.php?week_id=$1 [L,QSA]
+  RewriteRule ^expenses/?$ expenses.php [L,QSA]
+
+  RewriteRule ^monthly/([0-9]{4})/([0-9]{1,2})/?$ monthly.php?year=$1&month=$2 [L,QSA]
+  RewriteRule ^monthly/?$ monthly.php [L,QSA]
+
+  RewriteRule ^reports/weekly/([0-9]+)/?$ reports.php?report_type=weekly&week_id=$1 [L,QSA]
+  RewriteRule ^reports/monthly/([0-9]{4})/([0-9]{1,2})/?$ reports.php?report_type=monthly&year=$1&month=$2 [L,QSA]
+  RewriteRule ^reports/?$ reports.php [L,QSA]
+
+  RewriteRule ^settings/?$ settings.php [L,QSA]
+  RewriteRule ^reset-admin/?$ reset_admin.php [L,QSA]
+</IfModule>

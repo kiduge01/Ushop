@@ -1,22 +1,50 @@
 # 🏪 Uduvi Shop Management System
 
-A complete PHP shop management system for tracking weekly sales, purchases, remains, and monthly revenue.
+A PHP shop management platform designed for independent shop owners and administrators.
 
 ---
 
-## 📋 Features
+## 🎯 Product Vision
 
-- **Secure Login** — BCrypt-encrypted passwords, 5-attempt lockout, session-based auth
-- **Weekly Management** — Create and manage weekly periods for sales & purchase tracking
-- **Sales Tracking** — Record all sales with item name, quantity, unit price, date
-- **Purchases / Stock** — Record all stock purchases with costs per week
-- **Weekend Settlement (Remains)** — Calculate weekly remains, split into:
-  - Amount to restock (auto-carries as next week's opening stock)
-  - Amount to manager (cash, mobile, or both)
-  - Savings / reserve
-- **Monthly Revenue** — Full monthly breakdown with charts, year totals
-- **Reports** — Printable weekly and monthly reports
-- **Settings** — Profile update, password change, system info, data clear
+Uduvi Shop is built to support **multiple shop owners managing their own businesses** within a shared application.
+
+- Each shop owner can run their own shop with separate sales, purchases, weekly settlements, and reports.
+- Administrators manage all users and shops from a central dashboard.
+- The system is designed for future AI-driven analysis and business advice.
+
+---
+
+## 🌟 Key Capabilities
+
+- **Multi-shop support** — each owner can operate their shop independently.
+- **Owner dashboard** — weekly sales, purchases, remains, and monthly revenue tracking.
+- **Admin dashboard** — central user and shop management across the platform.
+- **Sales, purchases, and settlement workflow** — standard business operations by week.
+- **Reporting** — print and review weekly/monthly performance.
+- **Secure authentication** — encrypted passwords, session-based access, and lockout protection.
+
+---
+
+## 🧑‍💼 Admin Features
+
+The system is built with centralized management in mind.
+
+- Admins can manage all user accounts.
+- Admins can monitor shop activity from a single view.
+- Admins can reset accounts and manage system access.
+- This helps support multiple shop owners under one platform.
+
+---
+
+## 🤖 Future AI-powered Expansion
+
+This project is ready to evolve with AI capabilities, including:
+
+- Business performance analysis and trend forecasting
+- Personalized advice to improve sales and reduce costs
+- Inventory optimization recommendations
+- Alerts for weak sales, overspending, or stock issues
+- Intelligent suggestions for shop growth and profitability
 
 ---
 
@@ -25,41 +53,39 @@ A complete PHP shop management system for tracking weekly sales, purchases, rema
 - PHP 7.4 or higher (PHP 8.x recommended)
 - MySQL 5.7+ or MariaDB 10.3+
 - Apache with `mod_rewrite` enabled (or Nginx)
-- A web server: XAMPP, WAMP, LAMP, or live hosting
+- Web server: XAMPP, WAMP, LAMP, or live hosting
 
 ---
 
 ## 🚀 Installation
 
-### Step 1 — Copy files
-Place the entire `uduvi_shop/` folder inside your web server's root:
-- XAMPP: `C:/xampp/htdocs/uduvi_shop/`
-- WAMP: `C:/wamp64/www/uduvi_shop/`
-- Linux/LAMP: `/var/www/html/uduvi_shop/`
+### 1. Copy files
+Place the entire `Ushop/` folder inside your server root:
 
-### Step 2 — Configure database
+- XAMPP: `C:/xampp/htdocs/Ushop/`
+- WAMP: `C:/wamp64/www/Ushop/`
+- Linux/LAMP: `/var/www/html/Ushop/`
+
+### 2. Configure database
 Open `config/database.php` and update your credentials:
 
 ```php
 define('DB_HOST', 'localhost');
-define('DB_USER', 'root');        // your MySQL username
-define('DB_PASS', '');            // your MySQL password
-define('DB_NAME', 'uduvi_shop');  // database name (auto-created)
+define('DB_USER', 'root');
+define('DB_PASS', '');
+define('DB_NAME', 'uduvi_shop');
 ```
 
-### Step 3 — Create database (two options)
+### 3. Create the database
 
-**Option A (Auto):** Just visit the site — the system creates the database and tables automatically.
+**Option A (Automatic):** Visit the app in your browser and the system creates the database and tables automatically.
 
-**Option B (Manual):** Import `database_setup.sql` in phpMyAdmin:
-1. Open phpMyAdmin → Import tab
-2. Choose `database_setup.sql`
-3. Click Go
+**Option B (Manual):** Import `database_setup.sql` using phpMyAdmin.
 
-### Step 4 — Open in browser
+### 4. Open in browser
 
 ```
-http://localhost/uduvi_shop/
+http://localhost/Ushop/
 ```
 
 ---
@@ -69,79 +95,91 @@ http://localhost/uduvi_shop/
 | Field    | Value     |
 |----------|-----------|
 | Username | `admin`   |
-| Password | `admin123`|
+| Password | `admin123` |
 
-**⚠️ Change your password immediately after first login via Settings!**
+> Change the password immediately after first login.
 
 ---
 
-## 📂 File Structure
+## ➕ Add a new shop owner
+
+New shop owners can be added from the login page using the registration section.
+
+- Enter a unique username and a secure password.
+- Confirm the password before submitting.
+- Registered users can log in immediately and manage their own shop data.
+- Admin users can reset accounts through the admin management area if needed.
+
+> If you do not see registration, check that `login.php` includes the registration form and that the system is configured to allow new users.
+
+---
+
+## 🗂️ File structure
 
 ```
-uduvi_shop/
-├── index.php              ← Entry point (redirects to login/dashboard)
-├── login.php              ← Secure login page
-├── logout.php             ← Session logout
-├── dashboard.php          ← Overview with charts & quick stats
-├── weeks.php              ← Create & manage weekly periods
-├── sales.php              ← Record and view weekly sales
-├── purchases.php          ← Record and view weekly purchases
-├── remains.php            ← Weekend settlement & allocation
-├── monthly.php            ← Monthly revenue with charts
-├── reports.php            ← Printable reports (weekly/monthly)
-├── settings.php           ← Profile, password, system settings
+Ushop/
+├── index.php
+├── login.php
+├── logout.php
+├── dashboard.php
+├── weeks.php
+├── sales.php
+├── purchases.php
+├── remains.php
+├── monthly.php
+├── reports.php
+├── settings.php
 ├── config/
-│   ├── database.php       ← DB connection & auto-init
-│   └── auth.php           ← Session auth helpers
+│   ├── database.php
+│   ├── auth.php
+│   └── routes.php
 ├── includes/
-│   ├── header.php         ← Shared sidebar + topbar
-│   └── footer.php         ← Closing tags + JS
-├── database_setup.sql     ← Manual DB setup script
-└── .htaccess              ← Security rules
+│   ├── header.php
+│   └── footer.php
+├── database_setup.sql
+└── .htaccess
 ```
 
 ---
 
-## 🔄 Weekly Workflow
+## 🧭 User workflow
 
-```
-1. Create a new Week (weeks.php)
-         ↓
-2. Enter Purchases / Stock bought (purchases.php)
-         ↓
-3. Record Sales daily throughout the week (sales.php)
-         ↓
-4. End of weekend → Settlement (remains.php)
-   - System calculates: Sales - Purchases = Gross Remains
-   - You allocate: Restock Amount | Manager Amount | Savings
-   - Choose payment: Cash | Mobile | Both
-   - Restock amount auto-carries to next week's opening stock
-         ↓
-5. View Monthly Revenue (monthly.php)
-         ↓
-6. Print Reports (reports.php)
-```
+1. Login as shop owner or admin.
+2. Create weekly periods in `weeks.php`.
+3. Record purchases in `purchases.php`.
+4. Record sales in `sales.php`.
+5. Complete weekend settlement in `remains.php`.
+6. Review monthly revenue in `monthly.php`.
+7. Print reports in `reports.php`.
 
 ---
 
-## 💡 Tips
+## 💡 Notes for shop owners
 
-- The **opening stock** of a new week is automatically set when you settle the previous week's remains
-- The **unallocated amount** shown during settlement must reach zero (or surplus) before saving
-- Use the **Reports** page to print professional weekly/monthly summaries
-- All amounts are in **TZS (Tanzanian Shilling)**
-
----
-
-## 🛡️ Security Features
-
-- BCrypt password hashing
-- Login attempt limiting (5 attempts → 5-minute lockout)
-- PHP session-based authentication on every page
-- `.htaccess` blocks direct access to `config/` and `includes/`
-- XSS protection via `htmlspecialchars()` throughout
-- Prepared statements (PDO/MySQLi) to prevent SQL injection
+- Each owner can run their shop independently in the same platform.
+- Admins can manage all users and shop setups from one central area.
+- This structure supports future AI advisory features.
 
 ---
 
-*Developed for Uduvi Shop — v1.0.0*
+## 🚀 Future roadmap
+
+- Multi-user / multi-shop admin dashboard
+- AI business advisor for shop performance
+- Inventory and pricing recommendations
+- Custom alerts for low sales or overspending
+- Personalized growth insights for each shop
+
+---
+
+## 🛡️ Security
+
+- Passwords stored with `password_hash()`
+- Session-based authentication
+- Login attempt limiting and lockout
+- `.htaccess` protects `config/` and `includes/`
+- Prepared statements for database queries
+
+---
+
+*Uduvi Shop — built to support independent shop owners and future AI-driven business growth.*

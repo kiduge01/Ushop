@@ -1,5 +1,6 @@
 <?php
 // includes/header.php
+require_once __DIR__ . '/../config/routes.php';
 $current_page = basename($_SERVER['PHP_SELF'], '.php');
 ?>
 <!DOCTYPE html>
@@ -731,39 +732,39 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
 
     <nav class="sidebar-nav">
       <div class="nav-section-label">Overview</div>
-      <a href="dashboard.php" class="nav-item <?= $current_page === 'dashboard' ? 'active' : '' ?>">
+      <a href="<?= route('dashboard') ?>" class="nav-item <?= $current_page === 'dashboard' ? 'active' : '' ?>">
         <i class="fas fa-chart-pie"></i> Dashboard
       </a>
 
       <div class="nav-section-label">Weekly Operations</div>
-      <a href="weeks.php" class="nav-item <?= $current_page === 'weeks' ? 'active' : '' ?>">
+      <a href="<?= route('weeks.index') ?>" class="nav-item <?= $current_page === 'weeks' ? 'active' : '' ?>">
         <i class="fas fa-calendar-week"></i> Manage Weeks
       </a>
-      <a href="sales.php" class="nav-item <?= $current_page === 'sales' ? 'active' : '' ?>">
+      <a href="<?= route('sales.index') ?>" class="nav-item <?= $current_page === 'sales' ? 'active' : '' ?>">
         <i class="fas fa-arrow-trend-up"></i> Sales
       </a>
-      <a href="purchases.php" class="nav-item <?= $current_page === 'purchases' ? 'active' : '' ?>">
+      <a href="<?= route('purchases.index') ?>" class="nav-item <?= $current_page === 'purchases' ? 'active' : '' ?>">
         <i class="fas fa-cart-shopping"></i> Purchases
       </a>
-      <a href="expenses.php" class="nav-item <?= $current_page === 'expenses' ? 'active' : '' ?>">
+      <a href="<?= route('expenses.index') ?>" class="nav-item <?= $current_page === 'expenses' ? 'active' : '' ?>">
         <i class="fas fa-money-bill-1-wave"></i> Expenses
       </a>
 
       <div class="nav-section-label">End of Week</div>
-      <a href="remains.php" class="nav-item <?= $current_page === 'remains' ? 'active' : '' ?>">
+      <a href="<?= route('remains.index') ?>" class="nav-item <?= $current_page === 'remains' ? 'active' : '' ?>">
         <i class="fas fa-scale-balanced"></i> Remains & Settlement
       </a>
 
       <div class="nav-section-label">Reports</div>
-      <a href="monthly.php" class="nav-item <?= $current_page === 'monthly' ? 'active' : '' ?>">
+      <a href="<?= route('monthly.index') ?>" class="nav-item <?= $current_page === 'monthly' ? 'active' : '' ?>">
         <i class="fas fa-chart-bar"></i> Monthly Revenue
       </a>
-      <a href="reports.php" class="nav-item <?= $current_page === 'reports' ? 'active' : '' ?>">
+      <a href="<?= route('reports.index') ?>" class="nav-item <?= $current_page === 'reports' ? 'active' : '' ?>">
         <i class="fas fa-file-invoice"></i> Reports
       </a>
 
       <div class="nav-section-label">Settings</div>
-      <a href="settings.php" class="nav-item <?= $current_page === 'settings' ? 'active' : '' ?>">
+      <a href="<?= route('settings') ?>" class="nav-item <?= $current_page === 'settings' ? 'active' : '' ?>">
         <i class="fas fa-gear"></i> Settings
       </a>
     </nav>
@@ -776,7 +777,7 @@ $current_page = basename($_SERVER['PHP_SELF'], '.php');
           <div class="user-role">Shop Manager</div>
         </div>
       </div>
-      <a href="logout.php" class="btn-logout">
+      <a href="<?= route('logout') ?>" class="btn-logout">
         <i class="fas fa-right-from-bracket"></i> Sign Out
       </a>
     </div>

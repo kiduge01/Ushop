@@ -192,7 +192,7 @@ require_once 'includes/header.php';
           <td style="color:#14b8a6;">TZS <?= number_format($md['to_restock'], 0) ?></td>
           <td style="color:#6366f1;">TZS <?= number_format($md['savings'], 0) ?></td>
           <td>
-            <a href="?year=<?= $filter_year ?>&month=<?= $m ?>" class="btn btn-secondary btn-sm">
+            <a href="<?= route('monthly.year_month', ['year' => $filter_year, 'month' => $m]) ?>" class="btn btn-secondary btn-sm">
               <i class="fas fa-eye"></i>
             </a>
           </td>

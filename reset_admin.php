@@ -6,6 +6,7 @@
  */
 
 require_once 'config/database.php';
+require_once 'config/routes.php';
 
 $db = getDB();
 
@@ -29,11 +30,11 @@ if ($stmt->execute()) {
             Username: <strong>admin</strong><br>
             Password: <strong>admin123</strong>
         </p>
-        <a href="login.php" style="display:inline-block; padding:12px 28px;
-           background:#2563eb; color:white; border-radius:10px;
-           text-decoration:none; font-weight:700; font-size:15px;">
-           Go to Login →
-        </a>
+          <a href="' . route('login') . '" style="display:inline-block; padding:12px 28px;
+              background:#2563eb; color:white; border-radius:10px;
+              text-decoration:none; font-weight:700; font-size:15px;">
+              Go to Login →
+          </a>
         <p style="color:#ef4444; margin-top:20px; font-size:13px;">
             ⚠️ Please DELETE this file (reset_admin.php) now for security!
         </p>

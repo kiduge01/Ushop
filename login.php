@@ -1,15 +1,21 @@
 <?php
 session_start();
 require_once 'config/database.php';
+require_once 'config/routes.php';
 
 if (isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true) {
-    header('Location: dashboard.php');
-    exit;
+    redirectRoute('dashboard');
 }
 
 $error = '';
+$success = '';
 $attempts_key = 'login_attempts';
 $lockout_key = 'lockout_until';
+
+// CSRF token
+if (!isset($_SESSION['csrf_token'])) {
+  $_SESSION['csrf_token'] = bin2hex(random_bytes(16));
+}
 
 // Check lockout
 if (isset($_SESSION[$lockout_key]) && time() < $_SESSION[$lockout_key]) {
@@ -18,39 +24,100 @@ if (isset($_SESSION[$lockout_key]) && time() < $_SESSION[$lockout_key]) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($error)) {
+  // validate CSRF
+  if (empty($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+    $error = 'Invalid request (CSRF token mismatch).';
+  }
+
+  if (empty($error)) {
+  $action = $_POST['action'] ?? 'login';
+
+  // Registration flow
+  if ($action === 'register') {
+    $full_name = trim($_POST['full_name'] ?? '');
+    $full_name = strip_tags($full_name);
+    $username = trim($_POST['username'] ?? '');
+    $password = $_POST['password'] ?? '';
+    $password_confirm = $_POST['password_confirm'] ?? '';
+
+    // basic username validation
+    if (!preg_match('/^[A-Za-z0-9_]{3,30}$/', $username)) {
+      $error = 'Username must be 3-30 characters and contain only letters, numbers, or underscores.';
+    }
+
+    if ($username === '' || $password === '' || $full_name === '') {
+      $error = 'Please fill all registration fields.';
+    } elseif ($password !== $password_confirm) {
+      $error = 'Passwords do not match.';
+    } elseif (strlen($password) < 6) {
+      $error = 'Password must be at least 6 characters.';
+    } else {
+      $db = getDB();
+      $stmt = $db->prepare("SELECT id FROM users WHERE username = ?");
+      $stmt->bind_param('s', $username);
+      $stmt->execute();
+      $res = $stmt->get_result();
+      if ($res && $res->num_rows > 0) {
+        $error = 'Username already taken. Please choose another.';
+      } else {
+        $hash = password_hash($password, PASSWORD_BCRYPT);
+        $stmt = $db->prepare("INSERT INTO users (username, password_hash, full_name) VALUES (?,?,?)");
+        $stmt->bind_param('sss', $username, $hash, $full_name);
+        if ($stmt->execute()) {
+          // Auto-login the new user
+          $_SESSION['logged_in'] = true;
+          $_SESSION['user_id'] = $db->insert_id;
+          $_SESSION['full_name'] = $full_name;
+          $_SESSION['username'] = $username;
+          $_SESSION[$attempts_key] = 0;
+          unset($_SESSION[$lockout_key]);
+          // regenerate CSRF token
+          $_SESSION['csrf_token'] = bin2hex(random_bytes(16));
+          redirectRoute('dashboard');
+        } else {
+          $error = 'Failed to create account. Try again later.';
+        }
+      }
+    }
+
+  // Login flow
+  } else {
     $username = trim($_POST['username'] ?? '');
     $password = $_POST['password'] ?? '';
 
     if (empty($username) || empty($password)) {
-        $error = 'Please enter both username and password.';
+      $error = 'Please enter both username and password.';
     } else {
-        $db = getDB();
-        $stmt = $db->prepare("SELECT id, password_hash, full_name FROM users WHERE username = ?");
-        $stmt->bind_param('s', $username);
-        $stmt->execute();
-        $result = $stmt->get_result();
-        $user = $result->fetch_assoc();
+      $db = getDB();
+      $stmt = $db->prepare("SELECT id, password_hash, full_name FROM users WHERE username = ?");
+      $stmt->bind_param('s', $username);
+      $stmt->execute();
+      $result = $stmt->get_result();
+      $user = $result->fetch_assoc();
 
-        if ($user && password_verify($password, $user['password_hash'])) {
-            $_SESSION['logged_in'] = true;
-            $_SESSION['user_id'] = $user['id'];
-            $_SESSION['full_name'] = $user['full_name'];
-            $_SESSION['username'] = $username;
-            $_SESSION[$attempts_key] = 0;
-            unset($_SESSION[$lockout_key]);
-            header('Location: dashboard.php');
-            exit;
+      if ($user && password_verify($password, $user['password_hash'])) {
+        $_SESSION['logged_in'] = true;
+        $_SESSION['user_id'] = $user['id'];
+        $_SESSION['full_name'] = $user['full_name'];
+        $_SESSION['username'] = $username;
+        $_SESSION[$attempts_key] = 0;
+        unset($_SESSION[$lockout_key]);
+        // regenerate CSRF token
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(16));
+        redirectRoute('dashboard');
+      } else {
+        $_SESSION[$attempts_key] = ($_SESSION[$attempts_key] ?? 0) + 1;
+        if ($_SESSION[$attempts_key] >= 5) {
+          $_SESSION[$lockout_key] = time() + 300; // 5 min lockout
+          $error = 'Too many failed attempts. Locked for 5 minutes.';
         } else {
-            $_SESSION[$attempts_key] = ($_SESSION[$attempts_key] ?? 0) + 1;
-            if ($_SESSION[$attempts_key] >= 5) {
-                $_SESSION[$lockout_key] = time() + 300; // 5 min lockout
-                $error = 'Too many failed attempts. Locked for 5 minutes.';
-            } else {
-                $remaining_attempts = 5 - $_SESSION[$attempts_key];
-                $error = "Invalid username or password. {$remaining_attempts} attempt(s) remaining.";
-            }
+          $remaining_attempts = 5 - $_SESSION[$attempts_key];
+          $error = "Invalid username or password. {$remaining_attempts} attempt(s) remaining.";
         }
+      }
     }
+  }
+}
 }
 ?>
 <!DOCTYPE html>
@@ -405,7 +472,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($error)) {
     <?php endif; ?>
 
     <form method="POST" autocomplete="off">
-      <input type="hidden" name="csrf_token" value="<?= bin2hex(random_bytes(16)) ?>">
+      <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
 
       <div class="form-group">
         <label class="form-label">Username</label>
@@ -454,6 +521,57 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($error)) {
       <i class="fas fa-info-circle"></i>
       <span>Username: <strong>admin</strong> &nbsp;|&nbsp; Password: <strong>admin123</strong></span>
     </div>
+    
+    <div class="divider" style="margin-top:18px;">Don't have an account?</div>
+    <div style="text-align:center; margin-top:12px;">
+      <button type="button" class="btn-login" style="max-width:280px; padding:12px 16px;" onclick="toggleRegister()">
+        <i class="fas fa-user-plus"></i>&nbsp; Create New Account
+      </button>
+    </div>
+
+    <div id="registerForm" style="display:none; margin-top:18px;">
+      <form method="POST" autocomplete="off">
+        <input type="hidden" name="action" value="register">
+        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
+
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <div class="input-wrapper">
+            <input type="text" name="full_name" class="form-input" placeholder="Your full name" required>
+            <i class="fas fa-id-card input-icon"></i>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <div class="input-wrapper">
+            <input type="text" name="username" class="form-input" placeholder="Choose a username" required>
+            <i class="fas fa-user input-icon"></i>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-wrapper">
+            <input type="password" name="password" class="form-input" placeholder="Choose a password" required>
+            <i class="fas fa-lock input-icon"></i>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <div class="input-wrapper">
+            <input type="password" name="password_confirm" class="form-input" placeholder="Repeat password" required>
+            <i class="fas fa-lock input-icon"></i>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="toggleRegister()" style="padding:10px 14px; border-radius:10px;">Cancel</button>
+          <button type="submit" class="btn-login" style="max-width:200px; padding:12px 14px;">Create Account</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <div class="footer-text">
@@ -472,6 +590,12 @@ function togglePassword() {
     input.type = 'password';
     icon.className = 'fas fa-eye';
   }
+}
+function toggleRegister() {
+  const el = document.getElementById('registerForm');
+  if (!el) return;
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
 }
 </script>
 </body>

@@ -163,19 +163,19 @@ require_once 'includes/header.php';
     </div>
     <div class="card-body">
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
-        <a href="weeks.php?action=new" class="btn btn-secondary" style="flex-direction:column; padding:20px; text-align:center; gap:8px;">
+        <a href="<?= route('weeks.new') ?>" class="btn btn-secondary" style="flex-direction:column; padding:20px; text-align:center; gap:8px;">
           <i class="fas fa-calendar-plus" style="font-size:24px; color:var(--bright-blue);"></i>
           <span>New Week</span>
         </a>
-        <a href="sales.php?action=new" class="btn btn-secondary" style="flex-direction:column; padding:20px; text-align:center; gap:8px;">
+        <a href="<?= route('sales.new') ?>" class="btn btn-secondary" style="flex-direction:column; padding:20px; text-align:center; gap:8px;">
           <i class="fas fa-plus-circle" style="font-size:24px; color:#22c55e;"></i>
           <span>Record Sale</span>
         </a>
-        <a href="purchases.php?action=new" class="btn btn-secondary" style="flex-direction:column; padding:20px; text-align:center; gap:8px;">
+        <a href="<?= route('purchases.new') ?>" class="btn btn-secondary" style="flex-direction:column; padding:20px; text-align:center; gap:8px;">
           <i class="fas fa-box" style="font-size:24px; color:#f59e0b;"></i>
           <span>Add Purchase</span>
         </a>
-        <a href="remains.php" class="btn btn-secondary" style="flex-direction:column; padding:20px; text-align:center; gap:8px;">
+        <a href="<?= route('remains.index') ?>" class="btn btn-secondary" style="flex-direction:column; padding:20px; text-align:center; gap:8px;">
           <i class="fas fa-scale-balanced" style="font-size:24px; color:#6366f1;"></i>
           <span>Week Settlement</span>
         </a>
@@ -195,7 +195,7 @@ require_once 'includes/header.php';
       <div style="margin-top:16px; padding:14px; background:#fff7ed; border-radius:12px; border:1px solid rgba(245,158,11,0.2);">
         <div style="font-size:13px; color:#d97706; font-weight:600;">
           <i class="fas fa-triangle-exclamation"></i>
-          No active week. <a href="weeks.php?action=new" style="color:var(--bright-blue);">Create one now</a>
+          No active week. <a href="<?= route('weeks.new') ?>" style="color:var(--bright-blue);">Create one now</a>
         </div>
       </div>
       <?php endif; ?>
@@ -207,7 +207,7 @@ require_once 'includes/header.php';
 <div class="card">
   <div class="card-header">
     <div class="card-title"><i class="fas fa-clock-rotate-left"></i> Recent Weeks</div>
-    <a href="weeks.php" class="btn btn-secondary btn-sm">View All</a>
+    <a href="<?= route('weeks.index') ?>" class="btn btn-secondary btn-sm">View All</a>
   </div>
   <div class="table-responsive">
     <?php if (count($all_weeks) > 0): ?>
@@ -245,7 +245,7 @@ require_once 'includes/header.php';
             <?php endif; ?>
           </td>
           <td>
-            <a href="sales.php?week_id=<?= $w['id'] ?>" class="btn btn-icon" title="View Sales"><i class="fas fa-eye"></i></a>
+            <a href="<?= route('sales.week', ['week_id' => $w['id']]) ?>" class="btn btn-icon" title="View Sales"><i class="fas fa-eye"></i></a>
           </td>
         </tr>
         <?php endforeach; ?>
@@ -254,7 +254,7 @@ require_once 'includes/header.php';
     <?php else: ?>
     <div class="empty-state">
       <i class="fas fa-calendar-xmark"></i>
-      <p>No weeks created yet. <a href="weeks.php?action=new">Create your first week</a></p>
+      <p>No weeks created yet. <a href="<?= route('weeks.new') ?>">Create your first week</a></p>
     </div>
     <?php endif; ?>
   </div>

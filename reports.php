@@ -64,10 +64,10 @@ require_once 'includes/header.php';
 
 <!-- Report type tabs -->
 <div class="tabs">
-  <a href="?report_type=weekly&week_id=<?= $filter_week ?>" class="tab-btn <?= $report_type === 'weekly' ? 'active' : '' ?>">
+  <a href="<?= route('reports.weekly', ['week_id' => $filter_week]) ?>" class="tab-btn <?= $report_type === 'weekly' ? 'active' : '' ?>">
     <i class="fas fa-calendar-week"></i> Weekly Report
   </a>
-  <a href="?report_type=monthly&year=<?= $filter_year ?>&month=<?= $filter_month ?>" class="tab-btn <?= $report_type === 'monthly' ? 'active' : '' ?>">
+  <a href="<?= route('reports.monthly', ['year' => $filter_year, 'month' => $filter_month]) ?>" class="tab-btn <?= $report_type === 'monthly' ? 'active' : '' ?>">
     <i class="fas fa-calendar-alt"></i> Monthly Report
   </a>
 </div>

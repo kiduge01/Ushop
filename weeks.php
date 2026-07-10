@@ -179,10 +179,10 @@ require_once 'includes/header.php';
           </td>
           <td>
             <div style="display:flex; gap:6px;">
-              <a href="sales.php?week_id=<?= $w['id'] ?>" class="btn btn-icon" title="Sales"><i class="fas fa-arrow-trend-up"></i></a>
-              <a href="purchases.php?week_id=<?= $w['id'] ?>" class="btn btn-icon" title="Purchases"><i class="fas fa-cart-shopping"></i></a>
+              <a href="<?= route('sales.week', ['week_id' => $w['id']]) ?>" class="btn btn-icon" title="Sales"><i class="fas fa-arrow-trend-up"></i></a>
+              <a href="<?= route('purchases.week', ['week_id' => $w['id']]) ?>" class="btn btn-icon" title="Purchases"><i class="fas fa-cart-shopping"></i></a>
               <?php if (!$w['has_remains']): ?>
-              <a href="remains.php?week_id=<?= $w['id'] ?>" class="btn btn-icon" style="color:var(--bright-blue);" title="Settle"><i class="fas fa-scale-balanced"></i></a>
+              <a href="<?= route('remains.week', ['week_id' => $w['id']]) ?>" class="btn btn-icon" style="color:var(--bright-blue);" title="Settle"><i class="fas fa-scale-balanced"></i></a>
               <?php endif; ?>
               <form method="POST" style="display:inline;" onsubmit="return confirm('Delete this week and ALL its data?')">
                 <input type="hidden" name="action" value="delete_week">
